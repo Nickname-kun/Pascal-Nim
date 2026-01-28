@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pascal Nim</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600&family=Noto+Sans+JP:wght@400;700&display=swap');
+
+    :root {
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --accent: #0f82f2;
+      --accent-2: #2db57b;
+      --text: #0f1729;
+      --muted: #4a5568;
+      --danger: #d92035;
+      --glow: drop-shadow(0 6px 16px rgba(0,0,0,0.08));
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 32px 16px 48px;
+    }
+
+    .frame {
+      width: min(1100px, 100%);
+      background: var(--card);
+      border: 1px solid #e5e7eb;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.08);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-size: 26px;
+      letter-spacing: 0.5px;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h1 span {
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: #e5f0ff;
+      border: 1px solid #d0e3ff;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    label {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    input[type="number"] {
+      width: 110px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #d6dbe6;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    button {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid #0f82f2;
+      background: #0f82f2;
+      color: #ffffff;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      box-shadow: 0 12px 28px rgba(15,130,242,0.28);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    button:not(:disabled):hover { transform: translateY(-1px) scale(1.01); filter: brightness(1.03); }
+    button:not(:disabled):active { transform: translateY(0); filter: brightness(0.98); }
+
+    .secondary {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: none;
+      border: 1px solid #d6dbe6;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .status {
+      display: grid;
+      gap: 8px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f7f8fb;
+      border: 1px solid #e5e7eb;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+      background: #eef2f8;
+    }
+
+    .badge.p1 { color: #0f82f2; background: #e5f0ff; }
+    .badge.p2 { color: #2db57b; background: #e4f7ee; }
+
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #eef2f8;
+      border: 1px solid #d6dbe6;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .message {
+      margin-top: 8px;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 14px;
+      white-space: pre-line;
+    }
+
+    .message strong { color: var(--text); }
+    .message.error { color: var(--danger); }
+    .message.success { color: var(--accent-2); }
+
+    .pyramid {
+      background: #ffffff;
+      border: 1px solid #d6dbe6;
+      border-radius: 16px;
+      padding: 18px 14px 24px;
+      min-height: 320px;
+      position: relative;
+      overflow: auto;
+    }
+
+    .rows-wrap {
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .rows { display: grid; gap: 10px; width: fit-content; margin: 0 auto; }
+
+    .row {
+      display: grid;
+      gap: 10px;
+      justify-content: center;
+      align-items: end;
+    }
+
+    .stick {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: #0f1729;
+      border: 1px solid #0f1729;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.1s ease, opacity 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.14);
+    }
+
+    .stick:hover { transform: translateY(-3px) scale(1.02); }
+
+    .stick.dead {
+      opacity: 0;
+      cursor: default;
+      box-shadow: none;
+      transform: translateY(4px) scale(0.9);
+    }
+
+    .stick.selected,
+    .stick.range-start {
+      opacity: 0.65;
+      background: #7bcf7b;
+      border-color: #5fae5f;
+      color: #0f1729;
+    }
+
+    .stick-range {
+      opacity: 0.65;
+      background: #7bcf7b;
+      border-color: #5fae5f;
+      color: #0f1729;
+    }
+
+    .last-stick {
+      background: #d92035 !important;
+      border-color: #d92035 !important;
+      opacity: 1 !important;
+      box-shadow: 0 0 0 4px rgba(217,32,53,0.2);
+      color: #fff !important;
+    }
+
+    .last-taken {
+      background: #d92035 !important;
+      border-color: #d92035 !important;
+      opacity: 0.7 !important;
+      transform: none !important;
+      box-shadow: 0 0 0 4px rgba(217,32,53,0.2);
+      color: #fff !important;
+    }
+
+    .legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .muted-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px dashed #d6dbe6;
+      background: #f7f8fb;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .history {
+      margin-top: 10px;
+      max-height: 220px;
+      overflow-y: auto;
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .history-item {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      background: #f7f8fb;
+      color: var(--muted);
+    }
+
+    details.collapsible {
+      margin-top: 14px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 10px 12px 6px;
+    }
+
+    details.collapsible summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    details.collapsible summary::-webkit-details-marker { display: none; }
+
+    details.collapsible summary::after {
+      content: '▼';
+      font-size: 12px;
+      color: var(--muted);
+      transition: transform 0.12s ease;
+      margin-left: auto;
+    }
+
+    details.collapsible[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .hidden { display: none !important; }
+
+    .last-stick {
+      background: #d92035 !important;
+      border-color: #d92035 !important;
+      opacity: 1 !important;
+      box-shadow: 0 0 0 4px rgba(217,32,53,0.2);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .tabbar {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tab-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #d6dbe6;
+      background: #eef2f8;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: none;
+    }
+
+    .tab-btn.active {
+      border-color: #0f82f2;
+      background: #e5f0ff;
+      color: #0f82f2;
+      box-shadow: 0 6px 14px rgba(15,130,242,0.15);
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <header>
+      <h1>Pascal Nim <span>2人用</span></h1>
+    </header>
+
+    <div id="settingsView" class="view active">
+      <div class="panel" style="margin-bottom: 14px;">
+        <div style="display: grid; gap: 12px;">
+          <div style="display: grid; gap: 6px;">
+            <div style="display: inline-flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+              <label><input type="radio" name="playMode" value="local" checked /> ローカルで遊ぶ</label>
+              <label><input type="radio" name="playMode" value="online" /> オンラインで遊ぶ</label>
+            </div>
+          </div>
+
+          <div id="onlineSection" style="display: grid; gap: 6px;" class="hidden">
+            <div class="muted-box" style="margin-top: 0;">
+              <strong>オンライン対戦の手順</strong><br>
+              1) ルームIDと役割（先攻/後攻）を決める<br>
+              2) 段数を選ぶ<br>
+              3) 片方が「ルーム作成」、もう片方が同じIDで「参加」<br>
+              4) 2人そろうと自動でゲーム画面へ移動します<br>
+              ※段数 $n$ はルーム作成時の値が正となり、参加側のスライダー設定は無視されます
+            </div>
+            <label>オンライン対戦</label>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+              <input id="roomIdInput" type="text" placeholder="ルームID (例: room123)" style="min-width: 200px; padding: 8px 10px; border: 1px solid #d6dbe6; border-radius: 10px;" />
+              <div style="display: inline-flex; gap: 8px; align-items: center; padding: 6px 10px; border: 1px solid #d6dbe6; border-radius: 10px;">
+                  <label><input type="radio" name="role" value="1" checked /> 先攻</label>
+                  <label><input type="radio" name="role" value="2" /> 後攻</label>
+              </div>
+            </div>
+            <div class="message" style="margin: 4px 0 0 0;">ルームIDは英数字と - / _ 推奨（日本語・空白は非推奨）。6〜20文字程度にしてください。</div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+              <button id="createRoomBtn" class="secondary">ルーム作成</button>
+              <button id="joinRoomBtn">参加</button>
+              <span id="connStatus" class="pill" style="background: #eef2f8; color: var(--muted);">未接続</span>
+            </div>
+          </div>
+
+          <div style="display: grid; gap: 6px;">
+            <label for="inputN">段数 $n$ $(3,4,\dots,10)$</label>
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+              <input id="inputN" type="range" min="3" max="10" step="1" value="5" list="nTicks" style="width: 200px;" />
+              <input id="inputNNumber" type="number" min="3" max="10" value="5" style="width: 80px; padding: 8px 10px; border-radius: 10px; border: 1px solid #d6dbe6;" />
+              <span id="nDisplay" class="pill">n: 5</span>
+              <button id="startBtn">スタート</button>
+            </div>
+            <datalist id="nTicks">
+              <option value="3"></option>
+              <option value="4"></option>
+              <option value="5"></option>
+              <option value="6"></option>
+              <option value="7"></option>
+              <option value="8"></option>
+              <option value="9"></option>
+              <option value="10"></option>
+            </datalist>
+            <div id="settingsError" class="message error"></div>
+          </div>
+
+          <div class="muted-box">
+            <strong>ルール</strong><br>
+            ・$k$ を非負整数とする. このゲームの盤面はパスカルの三角形 （$k$ 段目に数 ${}_{k-1}\mathrm{C}_i$ $(i=0,1,\ldots,k-1)$ を並べた三角形状の配列）である. <br>
+            ・プレイヤーは交互に数字を取っていく. このとき, 取った数字の値の合計をそのプレイヤーの<b>スコア</b>とする. <br>
+            ・同じ段の連続した数字だけを取ることができる. すなわち, 段をまたいだり, 隣接する数字を飛び越えたりして数字を取ることはできない. <br>
+            ・最後の $1$ つの数字を取ったプレイヤーのスコアには, 最後に残った数字の値を $x$ として $2^{n-1} - x$ が加算される. <br> 
+            ・最終的なスコアが小さいプレイヤーの勝利とする. 同点の場合は, 最後に手番を行ったプレイヤーの負けとする.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="gameView" class="view">
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px;">
+        <button id="backToSettings" class="secondary">設定に戻る</button>
+        <button id="resetBtn" class="secondary">リセット</button>
+        <button id="exitBtn" class="secondary hidden" style="border-color: #d92035; color: #d92035;">退出する</button>
+        <span id="currentN" class="pill">n: -</span>
+        <span id="opponentStatus" class="pill" style="background: #eef2f8; color: var(--muted);">相手: 未接続</span>
+      </div>
+      <div class="layout">
+        <div class="panel">
+          <div class="status">
+            <div class="status-row">
+              <div class="badge p1" id="p1name">先攻</div>
+              <div class="pill" id="p1score">スコア: 0</div>
+              <div id="p1turn" class="pill" style="background: rgba(255,122,24,0.18); color: var(--accent);">待機中</div>
+            </div>
+            <div class="status-row">
+              <div class="badge p2" id="p2name">後攻</div>
+              <div class="pill" id="p2score">スコア: 0</div>
+              <div id="p2turn" class="pill" style="background: rgba(123,255,183,0.12); color: var(--accent-2);">待機中</div>
+            </div>
+          </div>
+
+          <div class="muted-box">
+            <strong>操作</strong><br>
+            ・クリックで選択/解除、同じ段で連続範囲を拡張<br>
+            ・「この範囲を取る」で確定
+          </div>
+
+          <details class="collapsible">
+            <summary>対戦ログ（クリックで開閉）</summary>
+            <div class="history" id="history"></div>
+          </details>
+        </div>
+
+        <div class="pyramid" id="pyramid">
+          <div class="rows-wrap">
+            <div class="rows" id="rows"></div>
+          </div>
+          <div class="legend">
+            <span><span class="dot" style="background: #0f1729;"></span> 残っている数</span>
+            <span><span class="dot" style="background: #7bcf7b;"></span> 選択中の数</span>
+          </div>
+          <div id="message" class="message"></div>
+          <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+            <button id="confirmBtn" disabled>この範囲を取る</button>
+            <button id="cancelBtn" class="secondary">選択クリア</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDKs (compat版) -->
+  <script src="https://www.gstatic.com/firebasejs/12.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore-compat.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    // あなたのFirebase設定（公開鍵なのでこのままでOK）
+    const firebaseConfig = {
+      apiKey: "AIzaSyBazeNcW2mvAqbr_0Djk1eSr0GRM4x1zlM",
+      authDomain: "pascal-nim.firebaseapp.com",
+      projectId: "pascal-nim",
+      storageBucket: "pascal-nim.firebasestorage.app",
+      messagingSenderId: "895672401025",
+      appId: "1:895672401025:web:87b77a9e338c7793d1e180",
+      measurementId: "G-RLG1Z2ER2T",
+    };
+
+    // 二重初期化を避けるためガード
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // 匿名サインイン（接続準備）。失敗しても後で再試行可。
+    auth.signInAnonymously().catch(console.error);
+  </script>
+
+  <script>
+    const state = {
+      n: 0,
+      rows: [], // rows[r][c] = true/false
+      currentPlayer: 1,
+      selection: { row: null, start: null, end: null },
+      gameOver: false,
+      history: [],
+      winner: null,
+      lastTaken: null,
+      lastAliveVal: null,
+      totals: [0, 0],
+      roomId: '',
+      role: 1,
+      unsubRoom: null,
+      mode: 'local',
+    };
+
+    const rowsEl = document.getElementById('rows');
+    const pyramidEl = document.getElementById('pyramid');
+    const settingsError = document.getElementById('settingsError');
+    const p1score = document.getElementById('p1score');
+    const p2score = document.getElementById('p2score');
+    const roomIdInput = document.getElementById('roomIdInput');
+    const roleInputs = Array.from(document.querySelectorAll('input[name="role"]'));
+    const createRoomBtn = document.getElementById('createRoomBtn');
+    const joinRoomBtn = document.getElementById('joinRoomBtn');
+    const connStatus = document.getElementById('connStatus');
+    const playModeInputs = Array.from(document.querySelectorAll('input[name="playMode"]'));
+    const onlineSection = document.getElementById('onlineSection');
+    const inputNNumber = document.getElementById('inputNNumber');
+    const nDisplay = document.getElementById('nDisplay');
+    const p1nameEl = document.getElementById('p1name');
+    const p2nameEl = document.getElementById('p2name');
+    const messageEl = document.getElementById('message');
+    const confirmBtn = document.getElementById('confirmBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const exitBtn = document.getElementById('exitBtn');
+    const inputN = document.getElementById('inputN');
+    const opponentStatus = document.getElementById('opponentStatus');
+    const historyEl = document.getElementById('history');
+    const p1turn = document.getElementById('p1turn');
+    const p2turn = document.getElementById('p2turn');
+    const settingsView = document.getElementById('settingsView');
+    const gameView = document.getElementById('gameView');
+    const startBtn = document.getElementById('startBtn');
+    const backToSettings = document.getElementById('backToSettings');
+    const currentN = document.getElementById('currentN');
+
+    const STORAGE_KEY = 'pascal-nim-state-v1';
+    let canPersist = false;
+
+    function currentViewName() {
+      return gameView?.classList.contains('active') ? 'game' : 'settings';
+    }
+
+    function persistState(viewOverride) {
+      if (!canPersist) return;
+      try {
+        const view = viewOverride || currentViewName();
+        const payload = { mode: state.mode, view };
+
+        if (state.mode === 'local') {
+          payload.local = {
+            n: state.n,
+            rows: state.rows,
+            currentPlayer: state.currentPlayer,
+            selection: state.selection,
+            gameOver: state.gameOver,
+            history: state.history,
+            winner: state.winner,
+            lastTaken: state.lastTaken,
+            lastAliveVal: state.lastAliveVal,
+            totals: state.totals,
+            players: state.players || { p1Name: '先攻', p2Name: '後攻' },
+          };
+        } else if (state.mode === 'online') {
+          payload.online = {
+            roomId: state.roomId,
+            role: state.role,
+          };
+        }
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        console.error('persistState error', err);
+      }
+    }
+
+    function clearPersistedState() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        console.error('clearPersistedState error', err);
+      }
+    }
+
+    function restoreFromStorage() {
+      let restored = false;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+
+        if (saved.mode === 'online' && saved.online?.roomId && saved.online?.role) {
+          state.roomId = saved.online.roomId;
+          state.role = saved.online.role;
+          setPlayMode('online');
+          showView('game');
+          updateConnStatus('再接続中...', 'muted');
+          subscribeRoom(state.roomId);
+          showMessage('前回のオンライン対戦に再接続します...', '');
+          restored = true;
+          return;
+        }
+
+        if (saved.mode === 'local' && saved.local && Array.isArray(saved.local.rows)) {
+          setPlayMode('local');
+          const g = saved.local;
+          state.mode = 'local';
+          state.n = g.n;
+          state.rows = g.rows;
+          state.currentPlayer = g.currentPlayer ?? 1;
+          state.selection = g.selection || { row: null, start: null, end: null };
+          state.gameOver = !!g.gameOver;
+          state.history = g.history || [];
+          state.winner = g.winner || null;
+          state.lastTaken = g.lastTaken || null;
+          state.lastAliveVal = typeof g.lastAliveVal === 'number' ? g.lastAliveVal : null;
+          state.totals = g.totals || [0, 0];
+          state.players = g.players || { p1Name: '先攻', p2Name: '後攻' };
+          syncN(g.n);
+          renderHistory();
+          render();
+          const view = saved.view === 'game' ? 'game' : 'settings';
+          showView(view);
+          showMessage('前回の対局を復元しました。', '');
+          restored = true;
+        }
+      } catch (err) {
+        console.error('restoreFromStorage error', err);
+      } finally {
+        canPersist = true;
+        if (restored) persistState();
+      }
+    }
+
+    function init(n) {
+      const num = syncN(n);
+      if (settingsError) settingsError.textContent = '';
+      if (Number.isNaN(num) || !Number.isInteger(num) || num < 3 || num > 10) {
+        if (settingsError) settingsError.textContent = 'nは3〜10の整数を入力してください。';
+        showMessage('nは3〜10の整数を入力してください。', 'error');
+        state.n = 0; // invalidate current game state
+        showView('settings');
+        return false;
+      }
+      state.n = num;
+      state.rows = Array.from({ length: num }, (_, r) => Array.from({ length: r + 1 }, () => true));
+      state.currentPlayer = 1;
+      state.selection = { row: null, start: null, end: null };
+      state.gameOver = false;
+      state.history = [];
+      state.winner = null;
+      state.lastTaken = null;
+      state.lastAliveVal = null;
+      state.totals = [0, 0];
+      state.roomId = state.roomId || '';
+      state.players = { p1Name: '先攻', p2Name: '後攻' };
+      syncN(num);
+      render();
+      showMessage(`段数${num}の山を作りました。先攻から開始します。`, '');
+      renderHistory();
+      currentN.textContent = `n: ${num}`;
+      persistState();
+      return true;
+    }
+
+    function render() {
+      const prevScroll = window.scrollY || document.documentElement.scrollTop || 0;
+      rowsEl.innerHTML = '';
+
+      const aliveCoords = [];
+      state.rows.forEach((rowArr, rIdx) => {
+        rowArr.forEach((alive, cIdx) => { if (alive) aliveCoords.push([rIdx, cIdx]); });
+      });
+      const last = aliveCoords.length === 1 ? aliveCoords[0] : null;
+
+      const boardWidth = (pyramidEl && pyramidEl.clientWidth) ? pyramidEl.clientWidth : rowsEl.clientWidth || 320;
+      const nCols = Math.max(state.n, 1);
+      const colSize = Math.max(32, Math.min(54, Math.floor((boardWidth - 40) / nCols)));
+      const colGap = colSize <= 36 ? 6 : 10;
+      rowsEl.style.gap = `${colGap}px`;
+
+      state.rows.forEach((rowArr, rIdx) => {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'row';
+        rowEl.style.gap = `${colGap}px`;
+        rowEl.style.gridTemplateColumns = `repeat(${rowArr.length}, ${colSize}px)`;
+
+        rowArr.forEach((alive, cIdx) => {
+          const stick = document.createElement('div');
+          stick.className = 'stick';
+          stick.dataset.row = rIdx;
+          stick.dataset.col = cIdx;
+          stick.textContent = combination(rIdx, cIdx);
+
+          if (!alive) stick.classList.add('dead');
+          if (alive && state.lastTaken && state.lastTaken.row === rIdx && cIdx >= state.lastTaken.min && cIdx <= state.lastTaken.max) {
+            stick.classList.add('last-taken');
+          }
+          if (last && last[0] === rIdx && last[1] === cIdx) stick.classList.add('last-stick');
+
+          const { row: selRow, start, end } = state.selection;
+          if (selRow === rIdx && start === cIdx) stick.classList.add('selected', 'range-start');
+          if (selRow === rIdx && start !== null && end !== null && cIdx >= Math.min(start, end) && cIdx <= Math.max(start, end)) {
+            stick.classList.add('stick-range');
+          }
+
+          stick.addEventListener('click', onStickClick);
+          rowEl.appendChild(stick);
+        });
+        rowsEl.appendChild(rowEl);
+      });
+
+      updateTurnBadges();
+      const turnBlocked = state.roomId && state.currentPlayer !== state.role;
+      confirmBtn.disabled = turnBlocked || !isSelectionComplete() || state.gameOver;
+
+      // Keep viewport position to avoid jumping to top when re-rendering rows
+      if (prevScroll) window.scrollTo({ top: prevScroll, behavior: 'auto' });
+    }
+
+    function onStickClick(e) {
+      if (state.gameOver) return;
+      if (state.roomId && state.currentPlayer !== state.role) {
+        showMessage('相手の手番です。', '');
+        return;
+      }
+      const row = Number(e.currentTarget.dataset.row);
+      const col = Number(e.currentTarget.dataset.col);
+      if (!state.rows[row][col]) return; // already removed
+
+      const sel = state.selection;
+
+      // If clicking a stick already within the current selection, toggle off
+      if (sel.row === row && sel.start !== null && sel.end !== null) {
+        const min = Math.min(sel.start, sel.end);
+        const max = Math.max(sel.start, sel.end);
+        if (col >= min && col <= max) {
+          cancelSelection();
+          return;
+        }
+      }
+
+      // 1st click or different row -> start new selection (single stick already complete)
+      if (sel.row === null || sel.row !== row) {
+        state.selection = { row, start: col, end: col };
+        render();
+        confirmBtn.disabled = !isSelectionComplete();
+        return;
+      }
+
+      // same row: expand selection to include clicked stick (keeps range contiguous)
+      const newStart = Math.min(sel.start ?? col, col);
+      const newEnd = Math.max((sel.end ?? sel.start ?? col), col);
+      const contiguousAlive = isContiguousAlive(row, newStart, newEnd);
+      if (!contiguousAlive) {
+        showMessage('途中に欠けている棒があります。同じ段の連続した棒だけを選んでください。', 'error');
+        return;
+      }
+
+      state.selection = { row, start: newStart, end: newEnd };
+      render();
+      confirmBtn.disabled = !isSelectionComplete();
+    }
+
+    function combination(n, k) {
+      if (k < 0 || k > n) return 0;
+      if (k === 0 || k === n) return 1;
+      let res = 1;
+      for (let i = 1; i <= k; i += 1) {
+        res = (res * (n - k + i)) / i;
+      }
+      return res;
+    }
+
+    function sumCombinationRange(row, from, to) {
+      let s = 0;
+      for (let i = from; i <= to; i += 1) {
+        s += combination(row, i);
+      }
+      return s;
+    }
+
+    function findLastAliveCoord() {
+      for (let r = 0; r < state.rows.length; r += 1) {
+        const rowArr = state.rows[r];
+        for (let c = 0; c < rowArr.length; c += 1) {
+          if (rowArr[c]) return [r, c];
+        }
+      }
+      return null;
+    }
+
+    function findLastAliveCoordInRows(rows) {
+      for (let r = 0; r < rows.length; r += 1) {
+        const rowArr = rows[r];
+        for (let c = 0; c < rowArr.length; c += 1) {
+          if (rowArr[c]) return [r, c];
+        }
+      }
+      return null;
+    }
+
+    function totalAliveInRows(rows) {
+      return rows.flat().filter(Boolean).length;
+    }
+
+    function encodeRows(rowsArr) {
+      const obj = {};
+      rowsArr.forEach((row, idx) => {
+        obj[`r${idx}`] = row;
+      });
+      return obj;
+    }
+
+    function decodeRows(rowsField) {
+      if (Array.isArray(rowsField)) return rowsField; // 互換: 旧形式のまま配列ならそのまま
+      if (!rowsField || typeof rowsField !== 'object') return [];
+      return Object.keys(rowsField)
+        .sort()
+        .map((k) => rowsField[k]);
+    }
+
+    function bothPlayersJoined(players) {
+      const p1 = players?.p1Name?.trim();
+      const p2 = players?.p2Name?.trim();
+      return Boolean(p1) && Boolean(p2);
+    }
+
+    function playerLabel(num) {
+      return num === 1 ? '先攻' : '後攻';
+    }
+
+    function setPlayMode(mode) {
+      state.mode = mode === 'online' ? 'online' : 'local';
+      if (startBtn) startBtn.disabled = state.mode !== 'local';
+      if (onlineSection) onlineSection.classList.toggle('hidden', state.mode !== 'online');
+      if (resetBtn) resetBtn.disabled = state.mode === 'online';
+      if (exitBtn) exitBtn.classList.toggle('hidden', state.mode !== 'online');
+      if (backToSettings) backToSettings.classList.toggle('hidden', state.mode === 'online');
+      if (opponentStatus) opponentStatus.textContent = '相手: 未接続';
+      if (opponentStatus) opponentStatus.style.background = '#eef2f8';
+      if (opponentStatus) opponentStatus.style.color = 'var(--muted)';
+      persistState();
+    }
+
+    function updateNDisplay(val) {
+      const nVal = Number(val ?? inputN?.value ?? state.n ?? 5);
+      if (nDisplay) nDisplay.textContent = `n: ${nVal}`;
+    }
+
+    function syncN(val) {
+      let num = Number(val);
+      if (Number.isNaN(num)) num = 5;
+      num = Math.min(10, Math.max(3, Math.round(num)));
+      if (inputN) inputN.value = String(num);
+      if (inputNNumber) inputNNumber.value = String(num);
+      updateNDisplay(num);
+      return num;
+    }
+
+    function selectedRole() {
+      const sel = roleInputs.find((r) => r.checked);
+      return sel ? Number(sel.value) : 1;
+    }
+
+    function updateConnStatus(text, tone = 'muted') {
+      if (!connStatus) return;
+      connStatus.textContent = text;
+      connStatus.style.background = tone === 'error' ? '#fbe4e8' : tone === 'ok' ? '#e4f7ee' : '#eef2f8';
+      connStatus.style.color = tone === 'error' ? '#d92035' : tone === 'ok' ? '#2db57b' : 'var(--muted)';
+    }
+
+    function roomRef(id) {
+      return db.collection('rooms').doc(id);
+    }
+
+    function applyRemoteToState(data) {
+      state.n = data.n;
+      state.rows = decodeRows(data.rows);
+      state.currentPlayer = data.currentPlayer;
+      state.selection = data.selection || { row: null, start: null, end: null };
+      state.gameOver = data.gameOver;
+      state.history = data.history || [];
+      state.winner = data.winner;
+      state.lastTaken = data.lastTaken || null;
+      state.lastAliveVal = typeof data.lastAliveVal === 'number' ? data.lastAliveVal : null;
+      state.totals = data.totals || [0, 0];
+      state.players = data.players || { p1Name: '先攻', p2Name: '後攻' };
+    }
+
+    function isContiguousAlive(row, from, to) {
+      const arr = state.rows[row];
+      for (let i = from; i <= to; i += 1) {
+        if (!arr[i]) return false;
+      }
+      return true;
+    }
+
+    function isSelectionComplete() {
+      const { row, start, end } = state.selection;
+      return row !== null && start !== null && end !== null && isContiguousAlive(row, Math.min(start, end), Math.max(start, end));
+    }
+
+    function applyMoveLocal() {
+      if (!isSelectionComplete() || state.gameOver) return;
+      const { row, start, end } = state.selection;
+      const min = Math.min(start, end);
+      const max = Math.max(start, end);
+
+      const beforeAlive = totalAlive();
+      let lastAliveVal = null;
+      if (beforeAlive === 1) {
+        const coord = findLastAliveCoord();
+        if (coord) lastAliveVal = combination(coord[0], coord[1]);
+      }
+
+      state.lastAliveVal = null;
+
+      const arr = state.rows[row];
+      for (let i = min; i <= max; i += 1) arr[i] = false;
+
+      const taken = max - min + 1;
+      const gainedScore = sumCombinationRange(row, min, max);
+      state.totals[state.currentPlayer - 1] += gainedScore;
+      const actorLabel = playerLabel(state.currentPlayer);
+      state.history.unshift(`${actorLabel} が 段${row + 1} の数を ${taken} マス (${min + 1}〜${max + 1}列目) 取得 スコア +${gainedScore}`);
+
+      const remaining = totalAlive();
+      if (remaining === 0) {
+        state.gameOver = true;
+        const player = state.currentPlayer;
+        const opp = player === 1 ? 2 : 1;
+        const penalty = Math.pow(2, state.n - 1) - (lastAliveVal ?? 0);
+        const playerScore = state.totals[player - 1];
+        const oppScore = state.totals[opp - 1];
+        const playerScoreWithPenalty = playerScore + penalty;
+        const winner = playerScoreWithPenalty < oppScore ? player : opp;
+        state.winner = winner;
+        state.lastTaken = { row, min, max };
+        state.lastAliveVal = lastAliveVal ?? 0;
+
+        const lines = [
+          '=== 最終計算フェーズ ===',
+          `最後に残った数 = ${lastAliveVal ?? 0}`,
+          `ペナルティ計算: 2^{${state.n - 1}} - ${lastAliveVal ?? 0} = ${penalty}`,
+          `${playerLabel(player)} (最終手番): スコア ${playerScore} + ペナルティ ${penalty} = 合計 ${playerScoreWithPenalty}`,
+          `${playerLabel(opp)}: スコア ${oppScore}`,
+          '',
+          playerScoreWithPenalty === oppScore
+            ? `同点！ペナルティ込みでも並んだ！今回は最終手番で負け扱い (${playerLabel(opp)} 勝ち)`
+            : `勝者: ${playerLabel(winner)} !!`,
+        ];
+        showMessage(lines.join('\n'), 'success');
+        renderHistory();
+        render();
+        persistState();
+        return;
+      }
+
+      state.currentPlayer = state.currentPlayer === 1 ? 2 : 1;
+      state.selection = { row: null, start: null, end: null };
+      showMessage(`${playerLabel(state.currentPlayer)} の手番です。段を選び、連続した棒をクリックしてください。`, '');
+      renderHistory();
+      render();
+      persistState();
+    }
+
+    async function applyMoveOnline() {
+      if (!state.roomId || !isSelectionComplete() || state.gameOver) return;
+      const { row, start, end } = state.selection;
+      const min = Math.min(start, end);
+      const max = Math.max(start, end);
+
+      updateConnStatus('送信中...', 'muted');
+      try {
+        await db.runTransaction(async (tx) => {
+          const ref = roomRef(state.roomId);
+          const snap = await tx.get(ref);
+          if (!snap.exists) throw new Error('ルームが見つかりません');
+          const data = snap.data();
+          if (data.gameOver) throw new Error('ゲームが終了しています');
+          if (data.currentPlayer !== state.role) throw new Error('あなたの手番ではありません');
+
+          const currentRows = decodeRows(data.rows);
+          const rowsCopy = currentRows.map((r) => r.slice());
+          const arr = rowsCopy[row];
+          for (let i = min; i <= max; i += 1) {
+            if (!arr[i]) throw new Error('その範囲は取得済みです');
+          }
+
+          const beforeAlive = totalAliveInRows(rowsCopy);
+          let lastAliveVal = null;
+          if (beforeAlive === 1) {
+            const coord = findLastAliveCoordInRows(rowsCopy);
+            if (coord) lastAliveVal = combination(coord[0], coord[1]);
+          }
+
+          for (let i = min; i <= max; i += 1) arr[i] = false;
+
+          const taken = max - min + 1;
+          const gainedScore = sumCombinationRange(row, min, max);
+          const totals = data.totals ? [...data.totals] : [0, 0];
+          totals[data.currentPlayer - 1] += gainedScore;
+
+          const history = data.history ? [...data.history] : [];
+          const actorLabel = playerLabel(data.currentPlayer);
+          history.unshift(`${actorLabel} が 段${row + 1} の数を ${taken} マス (${min + 1}〜${max + 1}列目) 取得 スコア +${gainedScore}`);
+
+          const remaining = totalAliveInRows(rowsCopy);
+          const update = {
+            rows: encodeRows(rowsCopy),
+            selection: { row: null, start: null, end: null },
+            totals,
+            history,
+            lastTaken: { row, min, max },
+            lastAliveVal: null,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          };
+
+          if (remaining === 0) {
+            const player = data.currentPlayer;
+            const opp = player === 1 ? 2 : 1;
+            const penalty = Math.pow(2, data.n - 1) - (lastAliveVal ?? 0);
+            const playerScore = totals[player - 1];
+            const oppScore = totals[opp - 1];
+            const playerScoreWithPenalty = playerScore + penalty;
+            const winner = playerScoreWithPenalty < oppScore ? player : opp;
+
+            update.gameOver = true;
+            update.winner = winner;
+            update.currentPlayer = player;
+            update.lastTaken = { row, min, max };
+            update.lastAliveVal = lastAliveVal ?? 0;
+          } else {
+            update.currentPlayer = data.currentPlayer === 1 ? 2 : 1;
+            update.gameOver = false;
+            update.winner = null;
+          }
+
+          tx.update(ref, update);
+        });
+
+        state.selection = { row: null, start: null, end: null };
+        showMessage('', '');
+        updateConnStatus('接続中', 'ok');
+      } catch (err) {
+        console.error(err);
+        showMessage(err.message || '更新に失敗しました', 'error');
+        updateConnStatus('エラー', 'error');
+      }
+    }
+
+    function applyMove() {
+      if (state.roomId) {
+        applyMoveOnline();
+      } else {
+        applyMoveLocal();
+      }
+    }
+
+    function totalAlive() {
+      return state.rows.flat().filter(Boolean).length;
+    }
+
+    function cancelSelection() {
+      state.selection = { row: null, start: null, end: null };
+      confirmBtn.disabled = true;
+      render();
+    }
+
+    function showMessage(text, type = '') {
+      messageEl.textContent = text;
+      messageEl.className = `message ${type}`.trim();
+    }
+
+    function renderHistory() {
+      historyEl.innerHTML = '';
+      if (!state.history.length) {
+        historyEl.innerHTML = '<div class="history-item">まだ手はありません。</div>';
+        return;
+      }
+      state.history.forEach((item) => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.textContent = item;
+        historyEl.appendChild(div);
+      });
+    }
+
+    function updateTurnBadges() {
+      const active = state.currentPlayer;
+
+      if (p1score) p1score.textContent = `スコア: ${state.totals[0]}`;
+      if (p2score) p2score.textContent = `スコア: ${state.totals[1]}`;
+      if (p1nameEl) p1nameEl.textContent = state.players?.p1Name || '先攻';
+      if (p2nameEl) p2nameEl.textContent = state.players?.p2Name || '後攻';
+
+      if (state.gameOver && state.winner) {
+        const loser = state.winner === 1 ? 2 : 1;
+        p1turn.textContent = state.winner === 1 ? '勝利' : '敗北';
+        p2turn.textContent = state.winner === 2 ? '勝利' : '敗北';
+        p1turn.style.background = state.winner === 1 ? 'rgba(45,181,123,0.18)' : '#fbe4e8';
+        p2turn.style.background = state.winner === 2 ? 'rgba(45,181,123,0.18)' : '#fbe4e8';
+        p1turn.style.color = state.winner === 1 ? 'var(--accent-2)' : '#d92035';
+        p2turn.style.color = state.winner === 2 ? 'var(--accent-2)' : '#d92035';
+        return;
+      }
+
+      p1turn.textContent = active === 1 ? '手番中' : '待機中';
+      p2turn.textContent = active === 2 ? '手番中' : '待機中';
+      p1turn.style.background = active === 1 ? 'rgba(255,122,24,0.2)' : '#eef2f8';
+      p2turn.style.background = active === 2 ? 'rgba(123,255,183,0.18)' : '#eef2f8';
+      p1turn.style.color = active === 1 ? 'var(--accent)' : 'var(--muted)';
+      p2turn.style.color = active === 2 ? 'var(--accent-2)' : 'var(--muted)';
+    }
+
+    function stopRoomSubscription() {
+      if (state.unsubRoom) {
+        state.unsubRoom();
+        state.unsubRoom = null;
+      }
+    }
+
+    function clearOnlineState() {
+      stopRoomSubscription();
+      updateConnStatus('未接続');
+      state.roomId = '';
+      state.role = 1;
+    }
+
+    async function leaveRoom() {
+      if (!state.roomId) return;
+      const key = state.role === 1 ? 'p1Name' : 'p2Name';
+      try {
+        await roomRef(state.roomId).set({ players: { [key]: '' } }, { merge: true });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function subscribeRoom(roomId) {
+      stopRoomSubscription();
+      updateConnStatus('接続中...', 'muted');
+
+      state.unsubRoom = roomRef(roomId).onSnapshot((snap) => {
+        if (!snap.exists) {
+          updateConnStatus('ルームが見つかりません', 'error');
+          showMessage('ルームが削除されました。', 'error');
+          stopRoomSubscription();
+          clearPersistedState();
+          return;
+        }
+
+        const data = snap.data();
+        applyRemoteToState(data);
+        renderHistory();
+        render();
+
+          const everyoneReady = bothPlayersJoined(data.players);
+          if (everyoneReady && !gameView.classList.contains('active')) {
+            showView('game');
+          }
+
+        const roleKey = state.role === 1 ? 'p1Name' : 'p2Name';
+        const oppKey = state.role === 1 ? 'p2Name' : 'p1Name';
+        const oppConnected = Boolean(data.players?.[oppKey]);
+        if (opponentStatus) {
+          opponentStatus.textContent = oppConnected ? '相手: 接続中' : '相手: 未接続';
+          opponentStatus.style.background = oppConnected ? '#e4f7ee' : '#eef2f8';
+          opponentStatus.style.color = oppConnected ? '#2db57b' : 'var(--muted)';
+        }
+
+        const yourTurn = state.currentPlayer === state.role;
+        if (state.gameOver && state.winner) {
+          const player = state.currentPlayer;
+          const opp = player === 1 ? 2 : 1;
+          const penalty = Math.pow(2, state.n - 1) - (state.lastAliveVal ?? 0);
+          const playerScore = state.totals[player - 1];
+          const oppScore = state.totals[opp - 1];
+          const playerScoreWithPenalty = playerScore + penalty;
+          const lines = [
+            '=== 最終計算フェーズ ===',
+            `最後に残った数 = ${state.lastAliveVal ?? 0}`,
+            `ペナルティ計算: 2^{${state.n - 1}} - ${state.lastAliveVal ?? 0} = ${penalty}`,
+            `${playerLabel(player)} (最終手番): スコア ${playerScore} + ペナルティ ${penalty} = 合計 ${playerScoreWithPenalty}`,
+            `${playerLabel(opp)}: スコア ${oppScore}`,
+            '',
+            state.winner === opp && playerScoreWithPenalty === oppScore
+              ? `同点！ペナルティ込みでも並んだ！今回は最終手番で負け扱い (${playerLabel(opp)} 勝ち)`
+              : `勝者: ${playerLabel(state.winner)} !!`,
+          ];
+          showMessage(lines.join('\n'), 'success');
+        } else {
+          showMessage(yourTurn ? 'あなたの手番です。' : '相手の手番です。', '');
+        }
+
+        updateConnStatus('接続中', 'ok');
+        persistState();
+      }, (err) => {
+        console.error(err);
+        updateConnStatus('購読エラー', 'error');
+        showMessage('購読中にエラーが発生しました。', 'error');
+      });
+    }
+
+    async function handleCreateRoom() {
+      const roomId = roomIdInput.value.trim();
+      const role = selectedRole();
+      const num = Number(inputN.value);
+
+      if (settingsError) settingsError.textContent = '';
+      showMessage('', '');
+
+      if (!roomId) {
+        showMessage('ルームIDを入力してください。', 'error');
+        if (settingsError) settingsError.textContent = 'ルームIDを入力してください。';
+        updateConnStatus('ID未入力', 'error');
+        return;
+      }
+      if (Number.isNaN(num) || !Number.isInteger(num) || num < 3 || num > 10) {
+        showMessage('nは3〜10の整数を入力してください。', 'error');
+        if (settingsError) settingsError.textContent = 'nは3〜10の整数を入力してください。';
+        return;
+      }
+
+      stopRoomSubscription();
+      updateConnStatus('作成中...', 'muted');
+
+      const rows = Array.from({ length: num }, (_, r) => Array.from({ length: r + 1 }, () => true));
+      const players = {
+        p1Name: role === 1 ? '先攻' : '',
+        p2Name: role === 2 ? '後攻' : '',
+      };
+
+      const docData = {
+        n: num,
+        rows: encodeRows(rows),
+        currentPlayer: 1,
+        selection: { row: null, start: null, end: null },
+        gameOver: false,
+        history: [],
+        winner: null,
+        lastTaken: null,
+        totals: [0, 0],
+        players,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      };
+
+      try {
+        const ref = roomRef(roomId);
+        const exists = await ref.get();
+        if (exists.exists) throw new Error('そのルームIDは既に存在します');
+
+        await ref.set(docData);
+        state.roomId = roomId;
+        state.role = role;
+        state.players = players;
+        setPlayMode('online');
+        syncN(num);
+        init(num);
+        render();
+        subscribeRoom(roomId);
+        showMessage(role === 1 ? '先攻でルームを作成しました。相手が入ったら「ゲーム」タブで開始できます。' : '後攻でルームを作成しました。相手が入ったら「ゲーム」タブで開始できます。', 'success');
+        updateConnStatus('接続中', 'ok');
+        persistState();
+      } catch (err) {
+        console.error(err);
+        showMessage(err.message || 'ルーム作成に失敗しました。', 'error');
+        if (settingsError) settingsError.textContent = err.message || 'ルーム作成に失敗しました。';
+        updateConnStatus('エラー', 'error');
+      }
+    }
+
+    async function handleJoinRoom() {
+      const roomId = roomIdInput.value.trim();
+      const role = selectedRole();
+
+      if (settingsError) settingsError.textContent = '';
+      showMessage('', '');
+
+      if (!roomId) {
+        showMessage('ルームIDを入力してください。', 'error');
+        if (settingsError) settingsError.textContent = 'ルームIDを入力してください。';
+        updateConnStatus('ID未入力', 'error');
+        return;
+      }
+
+      stopRoomSubscription();
+      updateConnStatus('接続中...', 'muted');
+
+      try {
+        const ref = roomRef(roomId);
+        const snap = await ref.get();
+        if (!snap.exists) throw new Error('ルームが見つかりません');
+
+        const data = snap.data();
+        const roleKey = role === 1 ? 'p1Name' : 'p2Name';
+        if (data.players && data.players[roleKey]) {
+          throw new Error(role === 1 ? '先攻はすでに埋まっています。後攻を選ぶか別のIDを使ってください。' : '後攻はすでに埋まっています。先攻を選ぶか別のIDを使ってください。');
+        }
+
+        state.roomId = roomId;
+        state.role = role;
+        state.players = data.players || { p1Name: '先攻', p2Name: '後攻' };
+        setPlayMode('online');
+
+        applyRemoteToState(data);
+        renderHistory();
+        render();
+        syncN(data.n);
+
+        // 自分の役割の名前が空ならデフォルト名で埋める
+        if (!data.players?.[roleKey]) {
+          await roomRef(roomId).set({ players: { [roleKey]: role === 1 ? '先攻' : '後攻' } }, { merge: true });
+        }
+
+        subscribeRoom(roomId);
+        showMessage(role === 1 ? '先攻で参加しました。「ゲーム」タブで開始できます。' : '後攻で参加しました。「ゲーム」タブで開始できます。', 'success');
+        updateConnStatus('接続中', 'ok');
+        persistState();
+      } catch (err) {
+        console.error(err);
+        showMessage(err.message || '参加に失敗しました。', 'error');
+        if (settingsError) settingsError.textContent = err.message || '参加に失敗しました。';
+        updateConnStatus('エラー', 'error');
+      }
+    }
+
+    function showView(name) {
+      const showSettings = name === 'settings';
+      settingsView.classList.toggle('active', showSettings);
+      gameView.classList.toggle('active', !showSettings);
+      persistState(name);
+    }
+
+    startBtn.addEventListener('click', () => {
+      if (state.mode !== 'local') return;
+      const ok = init(inputN.value);
+      if (ok && state.n >= 3) showView('game');
+    });
+
+    backToSettings.addEventListener('click', () => {
+      if (state.mode !== 'local') return;
+      showView('settings');
+    });
+    resetBtn.addEventListener('click', () => init(state.n || inputN.value));
+    createRoomBtn.addEventListener('click', handleCreateRoom);
+    joinRoomBtn.addEventListener('click', handleJoinRoom);
+    confirmBtn.addEventListener('click', applyMove);
+    cancelBtn.addEventListener('click', cancelSelection);
+
+    playModeInputs.forEach((el) => {
+      el.addEventListener('change', () => {
+        if (el.checked) setPlayMode(el.value);
+      });
+    });
+
+    if (exitBtn) {
+      exitBtn.addEventListener('click', () => {
+        leaveRoom().finally(() => {
+          clearOnlineState();
+          setPlayMode('local');
+          state.players = { p1Name: '先攻', p2Name: '後攻' };
+          state.currentPlayer = 1;
+          state.selection = { row: null, start: null, end: null };
+          state.gameOver = false;
+          state.history = [];
+          state.winner = null;
+          state.lastTaken = null;
+          state.totals = [0, 0];
+          renderHistory();
+          render();
+          showMessage('オンライン対戦を退出しました。', '');
+          showView('settings');
+          clearPersistedState();
+          persistState('settings');
+          if (opponentStatus) {
+            opponentStatus.textContent = '相手: 未接続';
+            opponentStatus.style.background = '#eef2f8';
+            opponentStatus.style.color = 'var(--muted)';
+          }
+        });
+      });
+    }
+
+    if (inputN) {
+      inputN.addEventListener('input', (e) => syncN(e.target.value));
+    }
+    if (inputNNumber) {
+      inputNNumber.addEventListener('input', (e) => syncN(e.target.value));
+    }
+
+    window.addEventListener('resize', () => {
+      if (state.n > 0) render();
+    });
+
+    // 初期表示は設定タブ
+    showView('settings');
+    setPlayMode('local');
+    syncN(inputN?.value);
+    restoreFromStorage();
+
+    // 数式レンダリング（KaTeX auto-render）。未ロードなら再試行。
+    function renderMathSafe(retry = 3) {
+      if (window.renderMathInElement) {
+        window.renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      } else if (retry > 0) {
+        setTimeout(() => renderMathSafe(retry - 1), 300);
+      }
+    }
+    window.addEventListener('load', () => renderMathSafe());
+  </script>
+</body>
+</html>
